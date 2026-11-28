@@ -21,11 +21,15 @@
    btn.onclick=()=>{const field=typeof input==='function'?input():input;if(!field)return;const max=Number(field.maxLength)>0?Number(field.maxLength):133;field.value=insert(field.value,phrase,max);field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();try{field.setSelectionRange(field.value.length,field.value.length);}catch{}};b.append(btn);}
   b.dataset.signature=read().join('\n');return b;}
  function mount(){const on=shown(),sig=read().join('\n');
-  for(const [formSel,inputSel] of TARGETS){const form=doc.querySelector(formSel);if(!form)continue;const prev=form.previousElementSibling?.classList?.contains('quick-replies')?form.previousElementSibling:null;
-   if(!on||!read().length){prev?.remove();continue;}if(prev&&prev.dataset.signature===sig)continue;
+  for(const [formSel,inputSel] of TARGETS){const form=doc.querySelector(formSel);
+   // Exactly one row per message box: drop rows left behind when the box was moved or rebuilt.
+   const prev=form?.previousElementSibling?.classList?.contains('quick-replies')?form.previousElementSibling:null;
+   for(const old of doc.querySelectorAll('.quick-replies'))if(old!==prev&&(old.dataset.for===formSel||!old.dataset.for))old.remove();
+   if(!form)continue;
+   if(!on||!read().length){prev?.remove();continue;}if(prev&&prev.dataset.signature===sig&&prev.dataset.for===formSel)continue;
    // Adding the row shortens the chat log; keep a log that was at its newest message pinned there.
    const logs=[...doc.querySelectorAll('#mrc-log,#chat-log,#dm-log')].map(l=>[l,l.scrollHeight-l.scrollTop-l.clientHeight<4]);
-   prev?.remove();form.before(bar(()=>form.querySelector(inputSel)||doc.querySelector(inputSel)));
+   prev?.remove();const row=bar(()=>form.querySelector(inputSel)||doc.querySelector(inputSel));row.dataset.for=formSel;form.before(row);
    for(const [l,atEnd] of logs)if(atEnd)l.scrollTop=l.scrollHeight;}}
  function settings(){if(doc.querySelector('#quick-replies-setting'))return;const grid=doc.querySelector('#settings-page-appearance')||doc.querySelector('.settings-grid');if(!grid)return;
   const l=doc.createElement('label');l.className='accent-setting interface-setting';l.id='quick-replies-setting';l.append('Quick replies');

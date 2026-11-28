@@ -9,6 +9,8 @@ const serve=async r=>{const u=new URL(r.request().url());if(u.origin!=='http://1
   if(iface==='terminal')await page.evaluate(()=>view('Messages'));
   const bar=page.locator('.quick-replies').filter({has:page.locator('.quick-reply')}).first();await bar.waitFor();
   assert.deepEqual(await bar.locator('.quick-reply').allTextContents(),['Copy','On my way','Standing by','All clear','Need assistance','Arrived','Back shortly']);
+  for(const v of ['Overview','Messages','Overview','Nodes','Overview','Messages'])await page.evaluate(x=>view(x),v);await page.waitForTimeout(120);
+  assert.equal(await page.locator('.quick-replies:visible').count(),1,'one row of quick replies after switching pages');await page.evaluate(()=>view('Overview'));await page.waitForTimeout(120);assert.ok(await page.locator('.quick-replies:visible').count()<=1,'never doubled on Overview');await page.evaluate(()=>view('Messages'));await page.waitForTimeout(120);
   const before=await page.evaluate(()=>live.messages.length);await bar.getByRole('button',{name:'Copy',exact:true}).click();assert.equal(await page.locator(input).inputValue(),'Copy');
   await page.locator(input).fill('Unit 4');await bar.getByRole('button',{name:'On my way',exact:true}).click();assert.equal(await page.locator(input).inputValue(),'Unit 4 On my way');
   assert.equal(await page.evaluate(()=>live.messages.length),before,'nothing sent');assert.equal(await page.evaluate(()=>document.activeElement?.id),input.slice(1),'focus returns to the box');
