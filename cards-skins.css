@@ -21,7 +21,7 @@ html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] bo
 html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body mark,html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .mention-token{background:#f2c744 !important;color:#111 !important}
 html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body input,html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body textarea{background:#0f1411 !important;border:1px solid #3d4f43 !important;border-radius:2px !important;color:#e1ebe3 !important}
 html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body #chat-form button[type=submit]{background:#4fd1c5 !important;color:#071311 !important}
-html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .leaflet-tile-pane{filter:grayscale(.6) brightness(.75) contrast(1.1)}
+html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .leaflet-tile-pane{filter:grayscale(.5) invert(.92) hue-rotate(180deg) brightness(.85) contrast(.95)}
 html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .school-banner{display:none}
 
 /* red */
@@ -137,3 +137,11 @@ html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] bo
 /* school extras: simple menu and admin PIN row */
 html[data-interface=cards][data-cards-skin=school][data-school-simple=on] #workspace-sidebar :is([data-view=Radio],[data-view=Diagnostics],[data-view="Contact Book"],[data-view=Operations]){display:none !important}
 .school-pin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+/* tactical marker legibility on any tile colour (owner report: yellow hard to see) */
+html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .tac-marker{filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 0 2px rgba(0,0,0,.8));outline-width:3px !important}
+html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .tac-marker::before{width:3px !important;left:11.5px !important}
+html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .tac-marker::after{height:3px !important;top:11.5px !important}
+html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .tac-marker.tac-node{--tac:#22e5ff}
+html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .tac-marker.tac-repeater{--tac:#ffd000}
+html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .tac-marker.tac-self{--tac:#ff4d4d}
+html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .tac-readout{bottom:84px !important;left:50% !important;transform:translateX(-50%);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
