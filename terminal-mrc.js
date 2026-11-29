@@ -165,7 +165,7 @@
  }
  function actionsFor(m){const tools=el('div','mrc-message-actions');tools.setAttribute('role','toolbar');tools.setAttribute('aria-label','Selected message actions');
   const dismiss=()=>{state.selectedMessage=null;doc.querySelectorAll('#mrc-log .mrc-selected').forEach(e=>e.classList.remove('mrc-selected'));tools.remove();state.form?.querySelector('#mrc-input')?.focus();};
-  for(const [label,action] of [['Reply',()=>beginReply(m,m.own?own():m.sender||m.target?.name||'Mesh')],['Copy',async()=>{try{await navigator.clipboard.writeText(String(m.text||''));toast('Message copied');}catch{toast('Clipboard unavailable. Select the message text to copy.');}}],['Path',()=>showMessageRoute(m)],['×',dismiss]]){const b=el('button',null,label);b.type='button';if(label==='×')b.setAttribute('aria-label','Dismiss message actions');b.onclick=e=>{e.stopPropagation();action();};tools.append(b);}tools.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();}};return tools;
+  for(const [label,action] of [['Reply',()=>beginReply(m,m.own?own():m.sender||m.target?.name||'Mesh')],['Copy',async()=>{try{await navigator.clipboard.writeText(String(m.text||''));toast('Message copied');}catch{toast('Clipboard unavailable. Select the message text to copy.');}}],['Path',()=>showMessageRoute(m)],['Delete',()=>{dismiss();window.NightlinkDelete?.message(m.id);}],['×',dismiss]]){const b=el('button',null,label);b.type='button';if(label==='×')b.setAttribute('aria-label','Dismiss message actions');b.onclick=e=>{e.stopPropagation();action();};tools.append(b);}tools.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();}};return tools;
  }
  function selectMessage(m){state.selectedMessage=m.id;doc.querySelectorAll('.mrc-message-actions').forEach(e=>e.remove());doc.querySelectorAll('#mrc-log .mrc-selected').forEach(e=>e.classList.remove('mrc-selected'));doc.querySelector('#mrc-log [data-message-id="'+CSS.escape(m.id)+'"]')?.classList.add('mrc-selected');const row=doc.querySelector('#mrc-log [data-message-id="'+CSS.escape(m.id)+'"]');if(row)row.append(actionsFor(m));}
  function beginReply(m,name){
@@ -443,7 +443,7 @@
   const [word,...words]=rest.split(/\s+/),matches=people.filter(c=>c.name.toLowerCase().startsWith(word.toLowerCase())||c.key.startsWith(word.toLowerCase()));
   return matches.length===1?{contact:matches[0],text:words.join(' ')}:null;
  }
- const HELP=['Commands:','/join #channel   switch to a radio channel window','/pin  /unpin [n]  /pins   pin the selected (or latest) message locally','/msg <name> <text>   send a direct message to a saved contact','/query <name>   open a direct message window','/me <text>   send "* '+'<your name> <text>"','/whois <name>   show a saved contact: type, route, signal, last advert','Tab   complete a nick or #channel','/part   remove the current channel from the radio (asks first; Public cannot be removed)','/help   show this help','Keys: alt+1..9 switch window · F9 main menu · F1 help'];
+ const HELP=['Commands:','/join #channel   switch to a radio channel window','/pin  /unpin [n]  /pins   pin the selected (or latest) message locally','/delete   delete the selected message from this computer   /clear   clear this window','/route [flood|auto|last|set A,B|lock on|off|edit]   show or choose the route to a DM contact','/msg <name> <text>   send a direct message to a saved contact','/query <name>   open a direct message window','/me <text>   send "* '+'<your name> <text>"','/whois <name>   show a saved contact: type, route, signal, last advert','Tab   complete a nick or #channel','/part   remove the current channel from the radio (asks first; Public cannot be removed)','/help   show this help','Keys: alt+1..9 switch window · F9 main menu · F1 help'];
  async function submit(value,win,input){
   const text=value.trim();if(!text)return;
   const send=async(target,body)=>{if(bytes(body)>LIMIT){localLine(win.id,'-!- Message is '+bytes(body)+' bytes; the limit is '+LIMIT+'.','mrc-error');render();return;}const owner=live.identity?.key,id=conversationId(target),reply=state.replyWindow===id?state.replySource:null,before=new Set(live.messages.map(m=>m.id));await sendUIMessage({...target},body,()=>{if(draftStore().get(owner,id).trim()===body.trim())draftStore().clearIf(owner,id,body);const i=state.form?.querySelector('#mrc-input');if(state.draftOwner===owner&&state.draftId===id&&i?.value.trim()===body.trim()){i.value='';state.lastSavedDraft='';syncCardDraft('');state.form.querySelector('.message-reply-context')?.remove();state.replyWindow=null;state.replySource=null;}});if(reply&&owner===live.identity?.key){const sent=live.messages.find(m=>!before.has(m.id)&&m.own&&m.conversation===id&&m.text===body.trim());if(sent){sent.localReply={...reply};saveHistory();}}if(owner===live.identity?.key&&state.readingWin===id&&live.messages.some(m=>!before.has(m.id)&&m.own&&m.conversation===id&&m.text===body.trim())){const session=readingSession(id);session.focus=null;session.boundary=null;session.position={bottom:true,manual:false};state.restoring=true;try{render();}finally{state.restoring=false;}}};
@@ -454,6 +454,25 @@
   const [,cmd,rest='']=/^\/(\w*)\s*(.*)$/s.exec(text)||[];
   input.value='';
   saveTerminalDraft();
+  if(cmd==='route'){
+   const R=window.NightlinkRoute,c=win.kind==='direct'?live.contacts.find(x=>x.key===win.target?.key):null;
+   if(!R||!c){localLine(win.id,'-!- /route works in a direct message window. /query <name> opens one.','mrc-error');render();return;}
+   const args=rest.trim(),[sub,...more]=args.split(/\s+/),name=typeof cardName==='function'?cardName(c.key,c.name):c.name;
+   const done=(p,ok)=>p.then(t=>{localLine(win.id,'-!- '+t);render();}).catch(e=>{localLine(win.id,'-!- Route not changed: '+(e.message||e),'mrc-error');render();});
+   if(!sub){localLine(win.id,'-!- Route to '+name+': '+R.describe(c,live.contacts,x=>typeof cardName==='function'?cardName(x.key,x.name):x.name)+(R.locked(c.key)?' · no flood fallback':'')+'. /route flood | auto | last | set <repeater>,<repeater> | lock on|off');render();return;}
+   if(sub==='edit'){R.open({kind:'direct',key:c.key,name:c.name});return;}
+   if(sub==='flood'){done(radioSession.resetPath(c.key).then(()=>'Route cleared; the next message floods and the radio learns a new route.'));return;}
+   if(sub==='auto'){R.setLockFor(c.key,false);localLine(win.id,'-!- Auto: learned route with flood fallback.');render();return;}
+   if(sub==='lock'){const on=more[0]!=='off';R.setLockFor(c.key,on);localLine(win.id,on?'-!- No flood fallback for '+name+'.':'-!- Flood fallback restored for '+name+'.');render();return;}
+   if(sub==='last'){const h=R.lastHeardFor(c);if(!h){localLine(win.id,'-!- No path recorded from their recent messages yet.','mrc-error');render();return;}const e=R.encode(h.direct?[]:h.hops,h.size);done(radioSession.setPath(c.key,e.pathLength,e.pathHex).then(()=>'Route set from their last message: '+(h.direct?'direct':h.hops.join(' → '))+'.'));return;}
+   if(sub==='set'){try{const size=/^\d$/.test(more[0]||'')&&more.length>1?Number(more.shift()):1,hops=R.resolveHops(more.join(' ').split(',').map(x=>x.trim()).filter(Boolean),live.contacts,size),e=R.encode(hops,size);done(radioSession.setPath(c.key,e.pathLength,e.pathHex).then(()=>'Route saved: '+hops.join(' → ')+'.'));}catch(e){localLine(win.id,'-!- '+e.message,'mrc-error');render();}return;}
+   localLine(win.id,'-!- Usage: /route  |  /route flood  |  /route auto  |  /route last  |  /route set Ridge,Tower  |  /route lock on|off  |  /route edit','mrc-error');render();return;}
+  if(cmd==='delete'||cmd==='clear'){
+   if(win.kind==='status'||!window.NightlinkDelete){localLine(win.id,'-!- /delete and /clear work in a channel or direct message window.','mrc-error');render();return;}
+   if(cmd==='clear'){window.NightlinkDelete.conversation(win.id);return;}
+   const id=state.selectedMessage&&live.messages.some(m=>m.id===state.selectedMessage&&m.conversation===win.id)?state.selectedMessage:null;
+   if(!id){localLine(win.id,'-!- Select a message first (click it), then type /delete. /clear clears this whole window.','mrc-error');render();return;}
+   state.selectedMessage=null;window.NightlinkDelete.message(id);return;}
   if(cmd==='pin'||cmd==='unpin'||cmd==='pins'){
    if(win.kind==='status'||!window.NightlinkPins){localLine(win.id,'-!- Pins belong to a channel or direct message window.','mrc-error');render();return;}
    const owner=live.identity?.key,rows=live.messages.filter(m=>m.conversation===win.id),ids=NightlinkPins.list(localStorage,owner,win.id);

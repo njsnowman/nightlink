@@ -1,0 +1,26 @@
+/* Delete from this computer: one message from the Cards hover bar and the Terminal message actions, Undo, clearing a
+   DM conversation after confirmation from the Cards More menu and with /clear, /delete, persistence. No radio commands. */
+const {chromium}=require(process.env.NIGHTLINK_PLAYWRIGHT||'playwright'),fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
+const serve=async r=>{const u=new URL(r.request().url());if(u.origin!=='http://127.0.0.1:4173')return r.abort();const f=u.pathname==='/'?'index.html':u.pathname.slice(1);try{await r.fulfill({body:await fs.readFile(path.join(__dirname,f)),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});}catch{await r.fulfill({status:404,body:''});}};
+(async()=>{const browser=await chromium.launch({headless:true,...(process.env.NIGHTLINK_BROWSER?{executablePath:process.env.NIGHTLINK_BROWSER}:{})});try{
+ for(const iface of ['cards','terminal']){const page=await browser.newPage({viewport:{width:1320,height:860}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(i=>{try{if(!sessionStorage.getItem('seeded')){localStorage.setItem('nightlink.interface',i);sessionStorage.setItem('seeded','1');}}catch{}},iface);await page.route('**/*',serve);await page.goto('http://127.0.0.1:4173');await page.waitForFunction(()=>window.NightlinkDelete);
+  const seed=(fresh)=>page.evaluate(f=>{const sends=[];window.__sends=sends;radioSession.request=ble.command=(...a)=>{sends.push(a);throw Error('Radio blocked in fixture');};live.identity={key:'cd'.repeat(32),name:'DEMO HQ',frequency:910.525,txPower:22};live.sync='ready';
+   const dave={key:'2de9f9b5767d73545d8376d23e0389b6956e35ac7aba1a4d35576444a23e9d9e',name:'KD9GUD-1',type:1};live.contacts=[dave];live.channels=[{slot:0,id:'01'.repeat(12),name:'Public'}];const t={kind:'contact',key:dave.key,name:dave.name},c=conversationId(t),n=Math.floor(Date.now()/1000);
+   if(f){live.messages=[1,2,3].map(i=>({id:'d'+i,conversation:c,target:t,kind:'contact',sender:i===2?'DEMO HQ':'KD9GUD-1',text:'DM line '+i,timestamp:n-300+i*60,own:i===2,status:i===2?'Delivered':'Received'}));saveHistory();}selectConversation(t);},fresh);
+  await seed(true);const conv=await page.evaluate(()=>conversationId(live.selected));const count=()=>page.evaluate(c=>live.messages.filter(m=>m.conversation===c).length,conv);
+  if(iface==='cards'){const row=page.locator('#chat-log .message[data-message-id="d1"]');await row.hover();await row.locator('.message-delete').click();}
+  else{await page.evaluate(()=>view('Messages'));await page.locator('#mrc-input').fill('/query KD9GUD-1');await page.locator('#mrc-input').press('Enter');await page.locator('#mrc [data-message-id="d1"]').click();await page.locator('.mrc-message-actions').getByRole('button',{name:'Delete'}).click();}
+  assert.equal(await count(),2,'one message deleted');assert.match(await page.locator('.delete-undo').textContent(),/Message deleted from this computer/);
+  await page.locator('.delete-undo').getByRole('button',{name:'Undo'}).click();assert.deepEqual(await page.evaluate(c=>live.messages.filter(m=>m.conversation===c).map(m=>m.id),conv),['d1','d2','d3'],'undo restores in order');
+  if(iface==='cards'){await page.evaluate(()=>{const d=document.querySelector('.message-more');if(d)d.open=true;});await page.locator('.message-more-actions .clear-conversation').click();}
+  else{await page.locator('#mrc-input').fill('/clear');await page.locator('#mrc-input').press('Enter');}
+  const d=page.locator('dialog.delete-dialog');await d.waitFor();assert.match(await d.locator('h2').textContent(),/Clear KD9GUD-1\?/);assert.match(await d.textContent(),/Deletes 3 saved messages/);
+  await d.getByRole('button',{name:'Cancel'}).click();assert.equal(await count(),3,'cancel keeps messages');
+  if(iface==='cards'){await page.evaluate(()=>{const d=document.querySelector('.message-more');if(d)d.open=true;});await page.locator('.message-more-actions .clear-conversation').click();}else{await page.locator('#mrc-input').fill('/clear');await page.locator('#mrc-input').press('Enter');}
+  await page.locator('#delete-confirm').click();assert.equal(await count(),0,'conversation cleared');assert.match(await page.locator('.delete-undo').textContent(),/3 messages cleared from KD9GUD-1/);
+  await page.reload();await page.waitForFunction(()=>window.NightlinkDelete);await seed(false);assert.equal(await count(),0,'cleared after restart');
+  if(iface==='terminal'){await page.evaluate(()=>view('Messages'));await page.locator('#mrc-input').fill('/query KD9GUD-1');await page.locator('#mrc-input').press('Enter');await page.locator('#mrc-input').fill('/delete');await page.locator('#mrc-input').press('Enter');await page.waitForTimeout(100);assert.match(await page.locator('#mrc-log').textContent(),/Select a message first/);}
+  assert.deepEqual(await page.evaluate(()=>window.__sends),[],'nothing transmitted');assert.deepEqual(errors,[]);await page.close();}
+ console.log('PASS Delete: single message from the Cards hover bar and Terminal actions, Undo in place, conversation clear with confirmation and cancel (Cards More menu, /clear), /delete guidance, persistence, nothing transmitted. Synthetic only.');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
