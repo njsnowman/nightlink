@@ -7,6 +7,8 @@
 
 ## Unreleased
 
+- Delete messages from this computer (owner request): Delete on a message (Cards hover bar; Terminal message actions or /delete) with Undo for 8 seconds, and Clear this conversation for a DM or channel (Cards Messages > More; Terminal /clear) after confirmation. Pins of removed messages are removed. Messages already sent cannot be recalled from other radios.
+
 - Tactical map (Cards > Skin: Tactical): crosshair markers on the local Radio map for your radio (red), contacts (cyan) and repeaters (yellow), each titled with bearing, distance (km and mi) and Maidenhead grid from your radio; a north arrow; and a readout of the grid, bearing and distance under the pointer.
 - School / District extras: Plain wording (on by default) shows "Sent", "via 3 relays" and Connected / Receiving / Sending / Confirmed / Problem in place of radio terms, with the radio term in the tooltip. Simple menu hides Radio, Diagnostics, Contact Book and Operations. An admin PIN (4–12 digits, stored as a salted SHA-256 hash) locks Interface, Glass, Skin and the School settings until it is entered; it deters changes on shared PCs and does not protect saved data.
 - Nodes: SNR history for the last 24 hours as a small sparkline beside LAST SNR, with the reading count, low, average and high in the tooltip. Readings below -10 dB are dimmed. Stored on this computer per radio, up to 48 readings per node.
