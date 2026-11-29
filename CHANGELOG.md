@@ -7,6 +7,8 @@
 
 ## Unreleased
 
+- New logo (owner choice from four mockups): Mesh N, the letter N drawn as linked radio nodes, in cyan on a dark tile. It replaces the Signal Bridge mark in the Windows icon (all sizes; 16 to 24 px use a simplified pixel-grid N), About, the startup lock and the installer sidebar. The NIGHTLINK block wordmark is unchanged.
+
 ## 0.8.32 — 2026-11-29
 
 - Contacts (owner report: "Radio rejected request (code 3)" adding KD9GUD-1): radio error codes now read in plain language (for example "Your radio's contact list is full (code 3)"); Contacts shows "N / max on the radio" from the radio's device info, amber near the limit and red when full; adding a contact to a full radio opens a dialog that explains it and offers Remove all except favorites.
