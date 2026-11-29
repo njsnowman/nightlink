@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('./contact-capacity.js');
+test('plain text for MeshCore error codes',()=>{assert.match(C.text(3),/contact list is full \(code 3\)/);assert.match(C.text('6'),/invalid value/);assert.equal(C.text(9),null);assert.equal(C.text(undefined),null);});
+test('capacity levels',()=>{assert.deepEqual(C.capacity(350,350),{text:'350 / 350 on the radio',level:'full'});assert.equal(C.capacity(315,350).level,'near');assert.equal(C.capacity(200,350).level,'ok');assert.deepEqual(C.capacity(12,null),{text:'12 on the radio',level:'ok'});});

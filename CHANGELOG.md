@@ -7,6 +7,9 @@
 
 ## Unreleased
 
+- Contacts (owner report: "Radio rejected request (code 3)" adding KD9GUD-1): radio error codes now read in plain language (for example "Your radio's contact list is full (code 3)"); Contacts shows "N / max on the radio" from the radio's device info, amber near the limit and red when full; adding a contact to a full radio opens a dialog that explains it and offers Remove all except favorites.
+- Contact Book: a public key can be added when editing an existing entry (validated, and refused if it belongs to another entry); each saved identity has Message (on the radio) or Add to radio (adds it with its saved name, then opens the DM).
+
 - Fix (owner report): in Terminal with Text size Large or Extra large, the chat input was pushed below the window. The page height now accounts for the text zoom (`--t-zoom`), so the input, quick replies and key bar stay visible. Regression test: terminal-zoom-fit.
 - Quick replies are off by default (owner choice); turn them on in Settings > Appearance > Quick replies. A stored choice is kept.
 

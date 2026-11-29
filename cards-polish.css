@@ -144,3 +144,9 @@ html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quic
 html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply::after{content:"]" / "";color:var(--t-grey,#aaa)}
 html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply:is(:hover,:focus-visible){background:var(--t-bright-cyan,#55ffff) !important;color:var(--t-black,#000) !important;outline:none}
 html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply:is(:hover,:focus-visible)::before,html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply:is(:hover,:focus-visible)::after{color:var(--t-black,#000)}
+/* Radio contact capacity (contact-capacity.js), both interfaces. */
+.radio-capacity{display:inline-block;margin-left:10px;padding:2px 8px;font-size:12px;border:1px solid currentColor;border-radius:999px;opacity:.85;vertical-align:middle}
+.radio-capacity[data-level=near]{color:#f2c744;opacity:1}
+.radio-capacity[data-level=full]{color:#ff6b6b;opacity:1;font-weight:700}
+html[data-interface=terminal] .radio-capacity{border-radius:0}
+.book-identity-actions{display:flex;gap:8px;margin:4px 0 6px}
