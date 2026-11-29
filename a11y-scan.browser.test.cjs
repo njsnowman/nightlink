@@ -10,7 +10,7 @@ const scan=()=>{const vis=e=>{const r=e.getBoundingClientRect();if(!r.width||!r.
  for(const e of document.querySelectorAll('[tabindex]'))if(+e.getAttribute('tabindex')>0)out.push('positive tabindex '+id(e));
  if(!document.querySelector('h1,h2,[role=heading]'))out.push('no heading');return out;};
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.NIGHTLINK_BROWSER?{executablePath:process.env.NIGHTLINK_BROWSER}:{})});const problems=[];try{
- for(const [iface,skin] of [['terminal','standard'],['cards','standard'],['cards','tactical'],['cards','red'],['cards','radio'],['cards','school']]){const page=await browser.newPage({viewport:{width:1320,height:860}});await page.route('**/*',serve);
+ for(const [iface,skin] of [['terminal','standard'],['cards','standard'],['cards','tactical'],['cards','red'],['cards','radio'],['cards','school'],['cards','military']]){const page=await browser.newPage({viewport:{width:1320,height:860}});await page.route('**/*',serve);
   await page.addInitScript(([i,s])=>{try{localStorage.setItem('nightlink.interface',i);localStorage.setItem('nightlink.cards-skin',s);}catch{}},[iface,skin]);await page.goto('http://127.0.0.1:4173');await page.waitForTimeout(250);
   for(const pg of ['Overview','Messages','Direct Messages','Nodes','Network map','Activity','Settings','Search']){
    await page.evaluate(v=>{live.identity={key:'cd'.repeat(32),name:'DEMO HQ',frequency:910.525,txPower:22,located:true,lat:40,lon:-86};live.sync='ready';live.channels=[{slot:0,id:'01'.repeat(12),name:'Public'}];live.contacts=[{key:'ab'.repeat(32),name:'DEMO Ridge',type:2,located:true,lat:40.2,lon:-86}];view(v);},pg);await page.waitForTimeout(150);

@@ -3,7 +3,7 @@
    terminal.js, so the root attribute is set before first paint in every document. The Terminal interface ignores it. */
 (function(root){
  'use strict';
- const KEY='nightlink.cards-skin',SKINS=['standard','tactical','red','radio','school'];
+ const KEY='nightlink.cards-skin',SKINS=['standard','tactical','red','radio','school','military'];
  const NAME_KEY='nightlink.school-name',COLOR_KEY='nightlink.school-color',DEFAULT_COLOR='#1f4e9c';
  const PLAIN_KEY='nightlink.school-plain',SIMPLE_KEY='nightlink.school-simple',PIN_KEY='nightlink.school-pin',UNLOCK_KEY='nightlink.school-unlocked';
  // School / District plain wording: radio terms shown to non-technical staff. Only exact labels are replaced.
@@ -12,7 +12,7 @@
   if(kind==='route'){const m=t.match(/^(\d+)\s+hops?$/i);if(m)return m[1]==='0'?'Direct':'via '+m[1]+(m[1]==='1'?' relay':' relays');if(/^direct$/i.test(t))return 'Direct';return null;}
   if(kind==='delivery')return {'Broadcast accepted by radio':'Sent','Received':'Received'}[t]||null;
   if(kind==='note')return /^Broadcast\b/.test(t)?'Sent to everyone on this channel':null;return null;}
- const LABELS={standard:'Standard (default)',tactical:'Tactical',red:'Red light (night vision)',radio:'Radio panel',school:'School / District'};
+ const LABELS={standard:'Standard (default)',tactical:'Tactical',red:'Red light (night vision)',radio:'Radio panel',school:'School / District',military:'Military (digital camo)'};
  const valid=v=>SKINS.includes(v)?v:'standard';
  const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v.toLowerCase():null;
  // WCAG 2 relative luminance and contrast ratio, used to refuse district colours that make white text unreadable.
