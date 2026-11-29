@@ -27,7 +27,7 @@
 #login-vault .nlv-lock-ring span:nth-child(3){transform:rotate(240deg)}
 #login-vault .nlv-hub{position:absolute;inset:35%;border-radius:50%;background:linear-gradient(135deg,#516b7a,#1b2d3a 65%);border:1px solid #7895a3;box-shadow:0 4px 10px #000a;display:grid;place-items:center}
 #login-vault .nlv-hub-ring{position:absolute;inset:9%;border:1px solid #7da9b660;border-radius:50%}
-#login-vault .nlv-hub-mark{font-size:33px;font-weight:750;color:var(--nlv-ice);text-shadow:0 0 16px #87e3f85e}
+#login-vault .nlv-hub-mark{display:block;width:44px;height:44px;border-radius:10px;filter:drop-shadow(0 0 10px #5fd4ff5e)}
 #login-vault .nlv-bolts{position:absolute;inset:0;border-radius:50%;overflow:visible}
 #login-vault .nlv-bolt-arm{position:absolute;inset:0;transform:rotate(var(--angle));pointer-events:none}
 #login-vault .nlv-bolt{position:absolute;left:45.5%;top:-3%;width:9%;height:16%;border:1px solid #8da4af;border-radius:3px;background:linear-gradient(90deg,#283e4b,#9aafba 47%,#3c5360);box-shadow:2px 2px 4px #0009}

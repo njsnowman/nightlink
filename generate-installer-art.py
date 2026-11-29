@@ -23,8 +23,14 @@ im=Image.new('RGB',(450,171),BG);d=ImageDraw.Draw(im);stamp(im,(12,18,438,94));d
 im=Image.new('RGB',(492,942),BG);d=ImageDraw.Draw(im)
 d.rectangle((20,20,472,922),outline=BLUE,width=3);d.rectangle((26,26,466,66),fill=BLUE);d.text((42,30),'[ NIGHTLINK SETUP ]',font=font(30,True),fill=WHITE);stamp(im,(40,106,452,180))
 d.text((44,216),'MESHCORE TERMINAL',font=font(32,True),fill=CYAN)
-# Cell-grid antenna and mesh paths, matching the ANSI radio/map vocabulary.
-for y,row in enumerate(['        /\\        ','       /  \\       ','      / /\\ \\      ','     / /  \\ \\     ','    /_/ /\\ \\_\\    ','        ||        ','        ||        ','   +----++----+   ','   |    ||    |   ','  [#]  [##]  [#]  ']):d.text((40,310+y*34),row,font=font(32,True),fill=CYAN if y<7 else '#5555ff')
+# Mesh N mark (icon.svg): the letter N as linked radio nodes, drawn in VGA cyan.
+def mesh_n(d,x,y,s):
+    k=s/64;P=lambda a,b:(x+a*k,y+b*k);w=round(6*k)
+    d.line([P(18,46),P(18,18),P(46,46),P(46,18)],fill=CYAN,width=w,joint='curve')
+    for cx,cy,r,hollow in [(18,18,6.5,True),(46,46,6.5,True),(18,46,4.5,False),(46,18,4.5,False)]:
+        box=[P(cx-r,cy-r),P(cx+r,cy+r)]
+        d.ellipse(box,fill=BG if hollow else CYAN,outline=CYAN,width=round(4*k) if hollow else 0)
+mesh_n(d,96,300,300)
 for y,title,sub in [(714,'01  PREPARE','Choose install folder'),(780,'02  INSTALL','Copy application files'),(846,'03  READY','Open Nightlink')]:
     d.text((44,y),title,font=font(27,True),fill=WHITE);d.text((44,y+32),sub,font=font(22),fill=GREY)
 save(im,'sidebar.bmp');im.resize((164,314)).save(OUT/'sidebar-preview.png')
