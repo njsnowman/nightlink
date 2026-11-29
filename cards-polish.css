@@ -98,8 +98,6 @@ html:root:root:root:root:root[data-interface=cards]:is([data-cards-glass=frosted
 .quick-replies .quick-reply{flex:0 0 auto;white-space:nowrap}
 @media (max-height:640px){.quick-replies{display:none}}
 .quick-replies .quick-reply{min-height:28px;padding:3px 10px;font-size:.85em;line-height:1.2}
-html:root:root:root:root:root[data-interface=cards] body .quick-replies .quick-reply{min-height:28px !important;padding:3px 12px !important;border:1px solid var(--nl-edge,rgba(255,255,255,.22)) !important;border-radius:999px !important;background:rgba(255,255,255,.06) !important;color:var(--nl-copy,inherit) !important;font-size:13px !important;font-weight:500 !important;line-height:1.2 !important}
-html:root:root:root:root:root[data-interface=cards] body .quick-replies .quick-reply:hover,html:root:root:root:root:root[data-interface=cards] body .quick-replies .quick-reply:focus-visible{background:rgba(255,255,255,.14) !important;color:var(--nl-accent,inherit) !important}
 .quick-replies-show{display:flex;align-items:center;gap:8px;margin:6px 0}
 #quick-replies-text{width:100%;min-height:96px;resize:vertical}
 /* Net check-in dialog (net-checkin.js), both interfaces; dialog frame comes from .feedback-dialog. */
@@ -137,3 +135,12 @@ html[data-interface=terminal] .delete-undo{border-radius:0;background:#0000aa;co
 .route-dialog .route-preview{font-family:ui-monospace,Consolas,monospace;font-size:.9em}
 .route-dialog .route-warning:not(:empty){color:#f2c744}
 .route-dialog .route-lock{display:flex;gap:8px;align-items:center}
+/* Quick replies per theme (owner request: look professional and match the theme). */
+html:root:root:root:root:root[data-interface=cards]:not([data-cards-skin=tactical],[data-cards-skin=red],[data-cards-skin=radio],[data-cards-skin=school]) body .quick-replies .quick-reply{min-height:28px !important;padding:3px 12px !important;border:1px solid var(--nl-edge,rgba(255,255,255,.16)) !important;border-radius:999px !important;background:var(--nl-surface-2,rgba(255,255,255,.05)) !important;color:var(--nl-copy-soft,var(--nl-copy,#cdd6e1)) !important;font:500 12.5px/1.2 inherit !important;box-shadow:none !important;transition:background .15s,color .15s,border-color .15s}
+html:root:root:root:root:root[data-interface=cards]:not([data-cards-skin=tactical],[data-cards-skin=red],[data-cards-skin=radio],[data-cards-skin=school]) body .quick-replies .quick-reply:is(:hover,:focus-visible){border-color:var(--nl-accent,#f5b942) !important;color:var(--nl-accent,#f5b942) !important;background:color-mix(in srgb,var(--nl-accent,#f5b942) 10%,transparent) !important}
+html:root:root:root:root:root[data-interface=terminal] body .quick-replies{gap:2px;margin:0;padding:2px 0}
+html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply{min-height:0 !important;padding:0 4px !important;border:0 !important;border-radius:0 !important;background:transparent !important;color:var(--t-bright-cyan,#55ffff) !important;font:inherit !important;font-family:var(--t-mono) !important;box-shadow:none !important}
+html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply::before{content:"[";color:var(--t-grey,#aaa)}
+html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply::after{content:"]";color:var(--t-grey,#aaa)}
+html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply:is(:hover,:focus-visible){background:var(--t-bright-cyan,#55ffff) !important;color:var(--t-black,#000) !important;outline:none}
+html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply:is(:hover,:focus-visible)::before,html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply:is(:hover,:focus-visible)::after{color:var(--t-black,#000)}
