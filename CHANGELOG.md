@@ -7,6 +7,8 @@
 
 ## Unreleased
 
+## 0.8.32 — 2026-11-29
+
 - Contacts (owner report: "Radio rejected request (code 3)" adding KD9GUD-1): radio error codes now read in plain language (for example "Your radio's contact list is full (code 3)"); Contacts shows "N / max on the radio" from the radio's device info, amber near the limit and red when full; adding a contact to a full radio opens a dialog that explains it and offers Remove all except favorites.
 - Contact Book: a public key can be added when editing an existing entry (validated, and refused if it belongs to another entry); each saved identity has Message (on the radio) or Add to radio (adds it with its saved name, then opens the DM).
 
