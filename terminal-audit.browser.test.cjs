@@ -74,4 +74,4 @@ async function focusCheck(page,max){const out=[];for(let i=0;i<max;i++){await pa
  if(process.env.NIGHTLINK_AUDIT_REPORT)console.log(JSON.stringify(report,null,1));
  for(const [k,l] of Object.entries(report))if(l.length)console.log(k+': '+l.length+' finding(s)\n'+l.map(f=>'  '+JSON.stringify(f)).join('\n'));
  assert.deepEqual(errors,[]);assert.equal(total,0,'accessibility findings: '+total);console.log('terminal accessibility audit passed: '+Object.keys(report).length+' screens');
-}finally{await browser.close();}})().catch(e=>{console.error(e.message);process.exit(1);});
+}finally{await require('./planner-diagnostics.cjs').report(browser);await browser.close();}})().catch(e=>{console.error(e.message);process.exit(1);});

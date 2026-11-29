@@ -7,6 +7,7 @@
 
 ## Unreleased
 
+- Planner storage: every operation now settles on transaction abort or error as well as on success. A connection dropped by another window's upgrade, or closed by the browser, reopens on the next operation; before, later operations failed until restart. Unsettled operations can be listed (`NightlinkPlanner.store.pending()`), and planner browser tests print them before closing to diagnose an intermittent CI hang ("Resulting promise was garbage collected").
 - Direct Messages page (owner request): each conversation row has Delete beside Open DM. For a conversation with saved messages, it clears them from this computer after confirmation, with Undo. Messages already sent cannot be recalled from other radios. For a radio contact without saved messages, it opens the existing Remove from radio dialog.
 - New logo (owner choice from four mockups): Mesh N, the letter N drawn as linked radio nodes, in cyan on a dark tile. It replaces the Signal Bridge mark in the Windows icon (all sizes; 16 to 24 px use a simplified pixel-grid N), About, the startup lock and the installer sidebar. The NIGHTLINK block wordmark is unchanged.
 
