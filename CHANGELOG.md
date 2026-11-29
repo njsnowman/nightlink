@@ -7,6 +7,8 @@
 
 ## Unreleased
 
+- Route control for direct messages (owner request): a Route chip beside the DM name shows the saved route (Flood, Direct, or N hops with repeater names) and opens an editor with Auto (learned route, flood fallback), Flood (clear the saved route now), Use last heard route (their latest message path, reversed) and Custom path (pick repeaters in order, reorder, remove; 1-, 2- or 3-byte hop IDs; warns when an ID is shared by several repeaters or unknown). Saving writes only the contact's path on the radio (CMD_ADD_UPDATE_CONTACT with the other stored fields kept) and reads it back. Optional per contact: do not fall back to flood. Terminal: /route, /route flood | auto | last | set A,B | lock on|off | edit.
+
 - Delete messages from this computer (owner request): Delete on a message (Cards hover bar; Terminal message actions or /delete) with Undo for 8 seconds, and Clear this conversation for a DM or channel (Cards Messages > More; Terminal /clear) after confirmation. Pins of removed messages are removed. Messages already sent cannot be recalled from other radios.
 
 - Tactical map (Cards > Skin: Tactical): crosshair markers on the local Radio map for your radio (red), contacts (cyan) and repeaters (yellow), each titled with bearing, distance (km and mi) and Maidenhead grid from your radio; a north arrow; and a readout of the grid, bearing and distance under the pointer.

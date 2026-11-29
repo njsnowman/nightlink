@@ -123,3 +123,17 @@ html:root:root:root:root:root[data-interface=cards] body .quick-replies .quick-r
 .delete-undo{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:3000;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:#111826;color:#e6edf3;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45);font:14px/1.3 system-ui,sans-serif}
 .delete-undo button{min-height:30px;padding:4px 12px;font-weight:600}
 html[data-interface=terminal] .delete-undo{border-radius:0;background:#0000aa;color:#fff;border:1px solid #fff;font-family:inherit}
+/* Route control (route-control.js): chip beside the DM name and the route editor, both interfaces. */
+.route-chip{min-height:28px;padding:3px 10px;font-size:12px;border-radius:999px;margin-left:8px;white-space:nowrap;max-width:46ch;overflow:hidden;text-overflow:ellipsis}
+.route-dialog{max-width:min(640px,94vw)}
+.route-dialog .route-modes{display:grid;gap:8px;border:0;margin:10px 0;padding:0}
+.route-dialog .route-mode{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:8px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:8px}
+.route-dialog .route-mode-text{display:grid;gap:2px}
+.route-dialog .route-builder{display:grid;gap:8px;margin:6px 0}
+.route-dialog .route-picks{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow:auto}
+.route-dialog .route-hops{margin:0;padding-left:1.6em;display:grid;gap:4px}
+.route-dialog .route-hop{display:flex;gap:8px;align-items:center}
+.route-dialog .route-hop>span{flex:1}
+.route-dialog .route-preview{font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+.route-dialog .route-warning:not(:empty){color:#f2c744}
+.route-dialog .route-lock{display:flex;gap:8px;align-items:center}
