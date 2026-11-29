@@ -1,6 +1,6 @@
 /* Quick replies: a row of short phrases above the message box (Cards chat, Terminal chat and DM windows).
    Clicking one puts the phrase in the message box; nothing is sent until you press Enter or Send.
-   The list is editable in Settings (up to 8 phrases of up to 60 characters). No radio commands. */
+   Off by default: turn on in Settings > Appearance > Quick replies. The list is editable in Settings (up to 8 phrases of up to 60 characters). No radio commands. */
 (function(root){
  'use strict';
  const KEY='nightlink.quick-replies',SHOW_KEY='nightlink.quick-replies-show',MAX=8,LEN=60;
@@ -14,7 +14,8 @@
  if(typeof module==='object'&&module.exports){module.exports=core;return;}
  const doc=root.document;
  function read(){try{const v=root.localStorage.getItem(KEY);if(v==null)return DEFAULTS.slice();const l=clean(JSON.parse(v));return l;}catch{return DEFAULTS.slice();}}
- const shown=()=>{try{return root.localStorage.getItem(SHOW_KEY)!=='off';}catch{return true;}};
+ // Off by default (owner choice, 0.8.32); a stored choice is kept.
+ const shown=()=>{try{return root.localStorage.getItem(SHOW_KEY)==='on';}catch{return false;}};
  const TARGETS=[['#chat-form','#message-input'],['#mrc-form','#mrc-input'],['#dm-reply','#dm-text']];
  function bar(input){const b=doc.createElement('div');b.className='quick-replies';b.setAttribute('role','toolbar');b.setAttribute('aria-label','Quick replies');
   for(const phrase of read()){const btn=doc.createElement('button');btn.type='button';btn.className='quick-reply';btn.textContent=phrase;btn.title='Put "'+phrase+'" in the message box';

@@ -7,6 +7,9 @@
 
 ## Unreleased
 
+- Fix (owner report): in Terminal with Text size Large or Extra large, the chat input was pushed below the window. The page height now accounts for the text zoom (`--t-zoom`), so the input, quick replies and key bar stay visible. Regression test: terminal-zoom-fit.
+- Quick replies are off by default (owner choice); turn them on in Settings > Appearance > Quick replies. A stored choice is kept.
+
 - Cards skin: Military (owner request): digital camouflage background (military-camo.svg, shipped with the app so the startup lock can load it), a faint camo texture inside panels, olive-drab frames with stencil-style headings, tan marking for your messages, blaze-orange mentions and an olive-tinted map. Chat, heading and menu text stays at 4.5:1 or better.
 
 - Route control for direct messages (owner request): a Route chip beside the DM name shows the saved route (Flood, Direct, or N hops with repeater names) and opens an editor with Auto (learned route, flood fallback), Flood (clear the saved route now), Use last heard route (their latest message path, reversed) and Custom path (pick repeaters in order, reorder, remove; 1-, 2- or 3-byte hop IDs; warns when an ID is shared by several repeaters or unknown). Saving writes only the contact's path on the radio (CMD_ADD_UPDATE_CONTACT with the other stored fields kept) and reads it back. Optional per contact: do not fall back to flood. Terminal: /route, /route flood | auto | last | set A,B | lock on|off | edit.
