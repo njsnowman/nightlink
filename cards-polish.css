@@ -140,7 +140,7 @@ html:root:root:root:root:root[data-interface=cards]:not([data-cards-skin=tactica
 html:root:root:root:root:root[data-interface=cards]:not([data-cards-skin=tactical],[data-cards-skin=red],[data-cards-skin=radio],[data-cards-skin=school]) body .quick-replies .quick-reply:is(:hover,:focus-visible){border-color:var(--nl-accent,#f5b942) !important;color:var(--nl-accent,#f5b942) !important;background:color-mix(in srgb,var(--nl-accent,#f5b942) 10%,transparent) !important}
 html:root:root:root:root:root[data-interface=terminal] body .quick-replies{gap:2px;margin:0;padding:2px 0}
 html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply{min-height:0 !important;padding:0 4px !important;border:0 !important;border-radius:0 !important;background:transparent !important;color:var(--t-bright-cyan,#55ffff) !important;font:inherit !important;font-family:var(--t-mono) !important;box-shadow:none !important}
-html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply::before{content:"[";color:var(--t-grey,#aaa)}
-html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply::after{content:"]";color:var(--t-grey,#aaa)}
+html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply::before{content:"[" / "";color:var(--t-grey,#aaa)}
+html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply::after{content:"]" / "";color:var(--t-grey,#aaa)}
 html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply:is(:hover,:focus-visible){background:var(--t-bright-cyan,#55ffff) !important;color:var(--t-black,#000) !important;outline:none}
 html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply:is(:hover,:focus-visible)::before,html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quick-reply:is(:hover,:focus-visible)::after{color:var(--t-black,#000)}
