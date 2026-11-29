@@ -150,3 +150,12 @@ html:root:root:root:root:root[data-interface=terminal] body .quick-replies .quic
 .radio-capacity[data-level=full]{color:#ff6b6b;opacity:1;font-weight:700}
 html[data-interface=terminal] .radio-capacity{border-radius:0}
 .book-identity-actions{display:flex;gap:8px;margin:4px 0 6px}
+/* Direct Messages page rows with a Delete button beside Open DM. */
+.dm-inbox-row{display:flex;align-items:stretch;gap:0;min-width:0}
+.dm-inbox-row>.dm-inbox-contact{flex:1;min-width:0}
+.dm-inbox-delete{flex:none;align-self:center;margin:0 12px 0 4px;padding:6px 12px;border-radius:8px;border:1px solid var(--nl-edge,#3a4656);background:transparent;color:#ffb4ab;font:inherit;font-size:13px;cursor:pointer}
+.dm-inbox-delete:hover{background:#ff6b5c1f;border-color:#ff8a7d}
+.dm-inbox-delete:focus-visible{outline:2px solid #ffb4ab;outline-offset:2px}
+html[data-interface=terminal] .dm-inbox-delete{border-radius:0;border-color:#aa0000;color:#ff5555;background:#000;font-family:inherit}
+html[data-interface=terminal] .dm-inbox-delete::before{content:"[" / ""}html[data-interface=terminal] .dm-inbox-delete::after{content:"]" / ""}
+html[data-interface=terminal] .dm-inbox-delete:hover{background:#aa0000;color:#fff}

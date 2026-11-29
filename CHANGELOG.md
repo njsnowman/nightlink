@@ -7,6 +7,7 @@
 
 ## Unreleased
 
+- Direct Messages page (owner request): each conversation row has Delete beside Open DM. For a conversation with saved messages, it clears them from this computer after confirmation, with Undo. Messages already sent cannot be recalled from other radios. For a radio contact without saved messages, it opens the existing Remove from radio dialog.
 - New logo (owner choice from four mockups): Mesh N, the letter N drawn as linked radio nodes, in cyan on a dark tile. It replaces the Signal Bridge mark in the Windows icon (all sizes; 16 to 24 px use a simplified pixel-grid N), About, the startup lock and the installer sidebar. The NIGHTLINK block wordmark is unchanged.
 
 ## 0.8.32 — 2026-11-29
