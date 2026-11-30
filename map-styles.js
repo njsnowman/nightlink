@@ -20,23 +20,27 @@
   {id:'stadia',name:'Outdoors · Stadia Maps',group:'With API key',key:'stadia',url:'https://tiles.stadiamaps.com/tiles/outdoors/{z}/{x}/{y}.png?api_key={key}',nativeZoom:20,dark:false,credit:'&copy; <a href="https://stadiamaps.com/" target="_blank" rel="noopener">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> '+OSM,note:'Outdoor style. Needs a Stadia Maps API key (free tier available).'},
   {id:'thunderforest',name:'Landscape · Thunderforest',group:'With API key',key:'thunderforest',url:'https://tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey={key}',nativeZoom:22,dark:false,credit:'Maps &copy; <a href="https://www.thunderforest.com/" target="_blank" rel="noopener">Thunderforest</a>, Data '+OSM,note:'Landscape style with terrain. Needs a Thunderforest API key (free tier available).'}
  ];
+ // Offline vector styles: drawn from vector packs in the offline maps folder (map-vector.js); listed only when one is on.
+ const VECTOR=[['vec-light','Light'],['vec-dark','Dark'],['vec-terminal','Terminal (VGA)'],['vec-red','Red light (night vision)'],['vec-military','Military (olive)']].map(([id,n])=>({id,name:n+' · offline vector',group:'Offline vector',vector:true,palette:id.slice(4),url:'nltiles://vector/{z}/{x}/{y}.mvt',nativeZoom:15,dark:id!=='vec-light',credit:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>',note:'Drawn from your offline vector maps; sharp at every zoom, no Internet needed. Areas outside the installed packs stay blank.'}));
+ STYLES.push(...VECTOR);
  const PROVIDERS={maptiler:'MapTiler',stadia:'Stadia Maps',thunderforest:'Thunderforest'};
  const STYLE_KEY='nightlink.map-style',KEY_PREFIX='nightlink.map-key.';
  const byId=id=>STYLES.find(s=>s.id===id)||null;
  const cleanKey=v=>String(v??'').trim().replace(/[^A-Za-z0-9._-]/g,'').slice(0,128);
  // Auto: dark map for Terminal and the dark skins, street map otherwise. Red light keeps its red filter on top.
- function autoFor({iface,skin}={}){return iface==='terminal'||['tactical','military','red'].includes(skin)?'dark':'streets';}
- function available(keys={}){return STYLES.filter(s=>!s.key||cleanKey(keys[s.key]));}
- function resolve(choice,{iface,skin,keys={}}={}){const id=choice==='auto'||!choice?autoFor({iface,skin}):choice;const s=byId(id);if(!s||s.key&&!cleanKey(keys[s.key]))return byId(choice==='auto'?'streets':autoFor({iface,skin}))||STYLES[0];return s;}
+ function autoFor({iface,skin,vector=false}={}){if(vector){if(iface==='terminal')return 'vec-terminal';if(skin==='red')return 'vec-red';if(skin==='military')return 'vec-military';if(skin==='tactical')return 'vec-dark';}return iface==='terminal'||['tactical','military','red'].includes(skin)?'dark':'streets';}
+ function available(keys={},vector=false){return STYLES.filter(s=>(!s.key||cleanKey(keys[s.key]))&&(!s.vector||vector));}
+ function resolve(choice,{iface,skin,keys={},vector=false}={}){const id=choice==='auto'||!choice?autoFor({iface,skin,vector}):choice;const s=byId(id);if(!s||s.key&&!cleanKey(keys[s.key])||s.vector&&!vector)return byId(choice==='auto'?'streets':autoFor({iface,skin,vector}))||STYLES[0];return s;}
  function url(style,keys={}){return style.key?style.url.replace('{key}',encodeURIComponent(cleanKey(keys[style.key]))):style.url;}
  const core={STYLES,PROVIDERS,STYLE_KEY,KEY_PREFIX,byId,autoFor,available,resolve,url,cleanKey};
  if(typeof module==='object'&&module.exports){module.exports=core;return;}
  const ls=root.localStorage;
  const keys=()=>{const out={};for(const p of Object.keys(PROVIDERS))try{out[p]=ls.getItem(KEY_PREFIX+p)||'';}catch{out[p]='';}return out;};
  const choice=()=>{try{const v=ls.getItem(STYLE_KEY);return v==='auto'||byId(v)?v:'auto';}catch{return 'auto';}};
- const context=()=>({iface:root.document?.documentElement?.dataset?.interface,skin:root.document?.documentElement?.dataset?.cardsSkin,keys:keys()});
+ const vector=()=>!!root.NightlinkMapLibraryUI?.vectorActive?.();
+ const context=()=>({iface:root.document?.documentElement?.dataset?.interface,skin:root.document?.documentElement?.dataset?.cardsSkin,keys:keys(),vector:vector()});
  function set(id){if(id!=='auto'&&!byId(id))throw Error('Unknown map style');try{ls.setItem(STYLE_KEY,id);}catch{}root.dispatchEvent(new CustomEvent('nightlink-map-style'));}
  function setKey(provider,value){if(!PROVIDERS[provider])throw Error('Unknown map provider');const v=cleanKey(value);try{v?ls.setItem(KEY_PREFIX+provider,v):ls.removeItem(KEY_PREFIX+provider);}catch{}root.dispatchEvent(new CustomEvent('nightlink-map-style'));}
  const current=()=>resolve(choice(),context());
- root.NightlinkMapStyles={...core,keys,choice,set,setKey,current,context,available:()=>available(keys()),tileUrl:s=>url(s,keys())};
+ root.NightlinkMapStyles={...core,keys,choice,set,setKey,current,context,available:()=>available(keys(),vector()),tileUrl:s=>url(s,keys())};
 })(typeof window==='object'?window:globalThis);
