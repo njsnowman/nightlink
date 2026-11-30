@@ -167,3 +167,7 @@ html[data-interface=terminal] .leaflet-container .map-style-picker select{border
 .map-style-setting{margin-top:14px;display:grid;gap:8px}.map-style-setting label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.map-style-setting{min-width:0}.map-style-setting label>span{flex:none}.map-style-setting select,.map-style-setting input{flex:1 1 180px;min-width:0;max-width:100%}.map-style-setting p,.map-style-setting small{overflow-wrap:anywhere}
 .map-style-note{color:var(--muted,#9fb0c0)}.map-style-keys summary{cursor:pointer}.map-style-keys label{margin:6px 0}
 .map-provider-settings{grid-template-columns:minmax(0,1fr)}.map-style-setting select{width:100%}
+/* Offline maps library (map-library-ui.js). */
+.map-library{margin-top:14px;display:grid;gap:8px;min-width:0}.map-library-scroll{overflow-x:auto}.map-library-table{width:100%;border-collapse:collapse;font-size:13px}.map-library-table th,.map-library-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--nl-edge,#3a4656);vertical-align:top}
+.map-library-table small{display:block;color:var(--muted,#9fb0c0)}.map-library-credit{max-width:260px;overflow-wrap:anywhere;color:var(--muted,#9fb0c0)}.map-library-note,.map-library-empty{color:var(--muted,#9fb0c0);overflow-wrap:anywhere}.map-library-error{color:#ffb4ab}.map-library-actions{display:flex;gap:8px;flex-wrap:wrap}
+html[data-interface=terminal] .map-library-table th,html[data-interface=terminal] .map-library-table td{border-color:#5555ff}
