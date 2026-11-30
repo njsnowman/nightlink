@@ -198,3 +198,6 @@ html:root:root:root:root:root[data-interface=cards][data-cards-skin=military] bo
 html:root:root:root:root:root[data-interface=cards][data-cards-skin=military] body .leaflet-container{background:#2a301c !important}
 html:root:root:root:root:root[data-interface=cards][data-cards-skin=military] body .leaflet-overlay-pane path.leaflet-interactive{stroke:#1f2414 !important;fill:#c8b27a !important}
 html:root:root:root:root:root[data-interface=cards][data-cards-skin=military] body .security-lock-card{background:linear-gradient(rgba(30,36,19,.95),rgba(30,36,19,.95)),var(--mil-camo) !important;background-size:auto,192px 192px !important;background-color:#1e2413 !important;border:2px solid #1f2414 !important;border-radius:3px !important;box-shadow:0 0 0 1px #6b7445 inset,0 12px 30px rgba(0,0,0,.6) !important;color:#e8e0c4 !important}
+/* Map styles (map-styles.js): a dark or imagery base map is already dark, so the Tactical and Military tile filters,
+   which darken the light street map, are not applied to it. Red light keeps its red filter for night vision. */
+html:root:root:root:root:root[data-interface=cards][data-cards-skin=tactical] body .leaflet-container[data-map-dark=true] .leaflet-tile-pane,html:root:root:root:root:root[data-interface=cards][data-cards-skin=military] body .leaflet-container[data-map-dark=true] .leaflet-tile-pane{filter:none}

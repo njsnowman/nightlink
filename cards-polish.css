@@ -159,3 +159,11 @@ html[data-interface=terminal] .radio-capacity{border-radius:0}
 html[data-interface=terminal] .dm-inbox-delete{border-radius:0;border-color:#aa0000;color:#ff5555;background:#000;font-family:inherit}
 html[data-interface=terminal] .dm-inbox-delete::before{content:"[" / ""}html[data-interface=terminal] .dm-inbox-delete::after{content:"]" / ""}
 html[data-interface=terminal] .dm-inbox-delete:hover{background:#aa0000;color:#fff}
+/* Map style picker on the Network street map (map-styles.js). */
+.leaflet-container .map-style-picker{position:absolute;top:10px;right:10px;z-index:800;margin:0}
+.leaflet-container .map-style-picker select{max-width:min(260px,60vw);padding:5px 8px;border-radius:8px;border:1px solid var(--nl-edge,#3a4656);background:#0b1118e6;color:#e6edf3;font:inherit;font-size:12px}
+.leaflet-container .map-style-picker select:focus-visible{outline:2px solid #5fd4ff;outline-offset:2px}
+html[data-interface=terminal] .leaflet-container .map-style-picker select{border-radius:0;background:#0000aa;color:#fff;border:1px solid #55ffff;font-family:inherit}
+.map-style-setting{margin-top:14px;display:grid;gap:8px}.map-style-setting label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.map-style-setting{min-width:0}.map-style-setting label>span{flex:none}.map-style-setting select,.map-style-setting input{flex:1 1 180px;min-width:0;max-width:100%}.map-style-setting p,.map-style-setting small{overflow-wrap:anywhere}
+.map-style-note{color:var(--muted,#9fb0c0)}.map-style-keys summary{cursor:pointer}.map-style-keys label{margin:6px 0}
+.map-provider-settings{grid-template-columns:minmax(0,1fr)}.map-style-setting select{width:100%}
