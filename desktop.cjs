@@ -26,7 +26,8 @@ else app.whenReady().then(async()=>{
  ipcMain.handle('meshmapper:open',async(e,region='CVG')=>{if(!trusted(e))return false;try{const url=require('./meshmapper-region.js').base(region);await shell.openExternal(url);return true;}catch{return false;}});
  require('./voice-desktop.cjs').install({app,win,ipcMain,dialog,trusted});
  require('./offline-maps-desktop.cjs').install({win,ipcMain,dialog,trusted});
- require('./map-library.cjs').install({app,win,ipcMain,dialog,shell,protocol:require('electron').protocol,trusted});
+ const mapLibrary=require('./map-library.cjs').install({app,win,ipcMain,dialog,shell,protocol:require('electron').protocol,trusted});
+ require('./map-download.cjs').install({app,win,ipcMain,trusted,library:mapLibrary,fetch:require('electron').net.fetch});
  let updateResult=null,updateCheck=null,updateCheckedAt=0;
  const updateMode=process.env.PORTABLE_EXECUTABLE_DIR?'portable':'installer';
  ipcMain.handle('updates:info',e=>{if(!trusted(e))return null;return{version:app.getVersion(),mode:updateMode,releases:nightlinkUpdates.RELEASES};});

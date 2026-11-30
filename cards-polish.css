@@ -171,3 +171,9 @@ html[data-interface=terminal] .leaflet-container .map-style-picker select{border
 .map-library{margin-top:14px;display:grid;gap:8px;min-width:0}.map-library-scroll{overflow-x:auto}.map-library-table{width:100%;border-collapse:collapse;font-size:13px}.map-library-table th,.map-library-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--nl-edge,#3a4656);vertical-align:top}
 .map-library-table small{display:block;color:var(--muted,#9fb0c0)}.map-library-credit{max-width:260px;overflow-wrap:anywhere;color:var(--muted,#9fb0c0)}.map-library-note,.map-library-empty{color:var(--muted,#9fb0c0);overflow-wrap:anywhere}.map-library-error{color:#ffb4ab}.map-library-actions{display:flex;gap:8px;flex-wrap:wrap}
 html[data-interface=terminal] .map-library-table th,html[data-interface=terminal] .map-library-table td{border-color:#5555ff}
+/* Download an area (map-download-ui.js). */
+.map-download{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;min-width:min(860px,90vw)}@media(max-width:760px){.map-download{grid-template-columns:minmax(0,1fr);min-width:0}}
+.map-download-map{height:340px;border-radius:8px;border:1px solid var(--nl-edge,#3a4656)}.map-download-form{display:grid;gap:8px;align-content:start}.map-download-form label{display:grid;gap:4px}
+.map-download-estimate{font-weight:600}.map-download-licence,.map-download-progress{color:var(--muted,#9fb0c0);font-size:13px}.map-download progress{width:100%}
+.map-download-handle{background:#fff;border:3px solid #0077cc;border-radius:50%;box-shadow:0 0 0 2px #0008}
+html[data-interface=terminal] .map-download-map{border-radius:0;border-color:#55ffff}html[data-interface=terminal] .map-download-handle{border-radius:0;border-color:#ffff55;background:#0000aa}

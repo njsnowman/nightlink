@@ -8,6 +8,22 @@ Requirements: raster PNG, JPEG or WebP MBTiles with `attribution` metadata. Vect
 
 Tile order on street maps: the selected online style, then offline packs on disk, then the older imported pack below. With *Use offline maps first*, areas covered by an enabled pack are drawn from disk without an Internet request.
 
+## Vector maps (0.8.33)
+
+PMTiles (v3) and vector MBTiles (`format` `pbf`/`mvt`) files in the folder are vector packs. Vector tiles are served on `nltiles://vector/{z}/{x}/{y}.mvt` (gzip-compressed MBTiles tiles are decompressed) and drawn with the vendored protomaps-leaflet 5.1.0 (`vendor/PROTOMAPS-SOURCES.md`) in the palettes of `map-vector.js`. The tiles must use the Protomaps basemap layer schema (`earth`, `water`, `landuse`, `roads`, `buildings`, `places`, ...), as the Protomaps builds and area downloads do. PMTiles raster archives (PNG, JPEG, WebP) are raster packs.
+
+## Download an area (0.8.33)
+
+`map-download-core.js` plans an area (tile count, size estimate, 60,000-tile limit, U.S.-only sources) and `map-download.cjs` downloads it in the desktop app into `<name>.mbtiles` in the folder, via `<name>.mbtiles.partial`, which is removed on cancel or failure. Sources:
+
+| Source | Data | Licence | Zoom |
+|---|---|---|---|
+| Streets – vector | Latest daily OpenStreetMap build from build.protomaps.com (listed by build-metadata.protomaps.dev), read with HTTP range requests | ODbL; attribution "© OpenStreetMap contributors · Protomaps" is stored in the file | 0–15 |
+| USGS Topo | basemap.nationalmap.gov USGSTopo tiles | U.S. public domain | 0–16, U.S. only |
+| USGS aerial imagery | basemap.nationalmap.gov USGSImageryOnly (NAIP) | U.S. public domain | 0–16, U.S. only |
+
+Requests carry the user agent `Nightlink offline map download`, run 6 at a time and retry twice. Online-only styles (OpenStreetMap tile servers, CARTO, OpenTopoMap, Esri) are never bulk-downloaded.
+
 ## Single imported pack (earlier method)
 
 Diagnostics → Maps imports one active JSON pack into IndexedDB, separate from message history. Online maps request visible OpenStreetMap tiles. Offline or failed tile requests use the imported pack. CoreScope automatically switches to the local radio map when Windows/browser reports offline, the frame errors, or its initial load times out. A successfully loaded cross-origin frame can still contain a service error that Nightlink cannot inspect; Radio map remains available manually.
