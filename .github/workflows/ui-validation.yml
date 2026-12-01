@@ -113,10 +113,63 @@ jobs:
             dist/release-manifest.json
           if-no-files-found: error
           retention-days: 14
+  package-mac:
+    # Unsigned (ad-hoc signed) universal macOS build: .dmg and .zip. Verifies the packaged files, records
+    # SHA256SUMS-mac.txt, and checks that the app starts and stays running.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Read candidate version
+        id: version
+        run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Build universal macOS app, dmg and zip
+        env:
+          # Ad-hoc signature (identity "-" in package.json): no Apple certificate, but required for Apple silicon
+          # to open the app. electron-builder skips signing on pull requests unless this is set.
+          CSC_FOR_PULL_REQUEST: 'true'
+        run: pnpm exec electron-builder --mac --universal --publish never
+      - name: Verify every packaged feature and record source/checksums
+        env:
+          NIGHTLINK_VERIFY_PLATFORM: mac
+        run: pnpm run verify:package
+      - name: Check bundle settings and startup
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          app="dist/mac-universal/Nightlink.app"
+          plist="$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSBluetoothAlwaysUsageDescription' "$plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist" | grep -qx 'local.meshline.desktop'
+          lipo -archs "$app/Contents/MacOS/Nightlink" | grep -q x86_64
+          lipo -archs "$app/Contents/MacOS/Nightlink" | grep -q arm64
+          codesign --verify --deep "$app"
+          "$app/Contents/MacOS/Nightlink" --meshline-test &
+          pid=$!
+          sleep 8
+          if ! kill -0 "$pid" 2>/dev/null; then wait "$pid" || true; echo "Nightlink exited during startup"; exit 1; fi
+          kill "$pid"; wait "$pid" 2>/dev/null || true
+          hdiutil verify "dist/Nightlink-${{ steps.version.outputs.value }}-mac.dmg"
+      - name: Archive verified candidate
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightlink-${{ steps.version.outputs.value }}-mac-candidate
+          path: |
+            dist/Nightlink-${{ steps.version.outputs.value }}-mac.dmg
+            dist/Nightlink-${{ steps.version.outputs.value }}-mac.zip
+            dist/SHA256SUMS-mac.txt
+            dist/release-manifest-mac.json
+          if-no-files-found: error
+          retention-days: 14
   draft-release:
     # Attaches the verified candidate to a draft pre-release so collaborators can download it
     # from the Releases page. Drafts are not public and the in-app updater rejects drafts and pre-releases.
-    needs: [test, package]
+    needs: [test, package, package-mac]
     if: github.event_name == 'workflow_dispatch' && inputs.create_draft_candidate
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -125,7 +178,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
-          pattern: nightlink-*-windows-candidate
+          pattern: nightlink-*-candidate
           path: candidate
           merge-multiple: true
       - name: Create draft pre-release with candidate files
@@ -136,11 +189,13 @@ jobs:
           set -euo pipefail
           cd candidate
           sha256sum --check SHA256SUMS.txt
+          sha256sum --check SHA256SUMS-mac.txt
           version=$(node -p "require('./release-manifest.json').version")
           short=${HEAD_SHA:0:7}
           gh release create "candidate-${version}-${short}" \
             --repo "$GITHUB_REPOSITORY" --draft --prerelease \
             --target "$HEAD_SHA" \
             --title "Nightlink ${version} candidate (${short}, run ${GITHUB_RUN_ID})" \
-            --notes "Diagnostic build from CI run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}, PR head ${HEAD_SHA}. Not a release. Verify SHA-256 against SHA256SUMS.txt before running." \
-            Nightlink-Setup-*.exe Nightlink-Portable-*.exe SHA256SUMS.txt release-manifest.json
+            --notes "Diagnostic build from CI run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}, PR head ${HEAD_SHA}. Not a release. Verify SHA-256 against SHA256SUMS.txt (Windows) or SHA256SUMS-mac.txt (macOS) before running." \
+            Nightlink-Setup-*.exe Nightlink-Portable-*.exe SHA256SUMS.txt release-manifest.json \
+            Nightlink-*-mac.dmg Nightlink-*-mac.zip SHA256SUMS-mac.txt release-manifest-mac.json

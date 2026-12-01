@@ -49,6 +49,7 @@ Nightlink talks only to **your own** companion radio. Everything on the mesh goe
    Get-FileHash .\Nightlink-Setup-<version>.exe -Algorithm SHA256
    ```
    Don't run it if the hash differs. The executables are unsigned, so Windows SmartScreen may warn you: choose **More info → Run anyway** after checking the hash.
+   **macOS (test builds, 0.8.33 onward):** download `Nightlink-<version>-mac.dmg` and check it against `SHA256SUMS-mac.txt` with `shasum -a 256 Nightlink-<version>-mac.dmg`. Open the .dmg and drag Nightlink to Applications. The app is not signed with an Apple Developer ID or notarized, so the first time macOS blocks it: open **System Settings → Privacy & Security** and choose **Open Anyway** (or Control-click the app → **Open**). Allow Bluetooth when asked. One universal build runs on Apple silicon and Intel Macs, macOS 12 or later.
 3. **Start Nightlink.** On a new install, the **setup guide** walks you through connecting your radio and links to the matching help topics. You can reopen it any time from **Ctrl+P → Setup guide**.
 4. **Connect.** Choose **Connect radio**, pick **Bluetooth** or **USB**, and select your radio. Channels, contacts and retained messages synchronize automatically.
 

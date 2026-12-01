@@ -7,7 +7,7 @@
  const el=(t,c,text)=>{const n=document.createElement(t);if(c)n.className=c;if(text!=null)n.textContent=text;return n;};
  const fmt=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':b>=1e6?Math.round(b/1e6)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
  const DETAIL={12:'Region (zoom 12)',13:'Town (zoom 13)',14:'Street level (zoom 14)',15:'Street detail (zoom 15)',16:'Trail / property detail (zoom 16)'};
- function open(){if(!api){try{toast('Area downloads are available in the Windows app.');}catch{}return;}
+ function open(){if(!api){try{toast('Area downloads are available in the desktop app.');}catch{}return;}
   modal('Download an area','');const body=document.querySelector('#dialog-body');const wrap=el('div','map-download');
   const mapBox=el('div','map-download-map');mapBox.setAttribute('aria-label','Area to download. Drag the corner handles to change it.');
   const form=el('div','map-download-form');const field=(label,input)=>{const l=el('label');l.append(el('span',null,label),input);form.append(l);return input;};
