@@ -334,7 +334,11 @@
       "local-planning-files.js",
       "local-planning-ui.js",
       "local-planning.css",
-      "site-comparison.js"
+      "site-comparison.js",
+      "icon.png",
+      "trayTemplate.png",
+      "trayTemplate@2x.png",
+      "desktop-mac.cjs"
     ],
     "win": {
       "target": [
@@ -352,6 +356,39 @@
         }
       ],
       "icon": "icon.ico"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "public.app-category.utilities",
+      "artifactName": "Nightlink-${version}-mac.${ext}",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "darkModeSupport": true,
+      "minimumSystemVersion": "12.0",
+      "extendInfo": {
+        "NSBluetoothAlwaysUsageDescription": "Nightlink connects to your MeshCore radio over Bluetooth to send and receive messages.",
+        "NSBluetoothPeripheralUsageDescription": "Nightlink connects to your MeshCore radio over Bluetooth to send and receive messages.",
+        "NSLocationWhenInUseUsageDescription": "Nightlink can use your location for field surveys and to centre maps when you choose to."
+      }
+    },
+    "dmg": {
+      "artifactName": "Nightlink-${version}-mac.${ext}",
+      "title": "Nightlink ${version}"
     },
     "nsis": {
       "oneClick": false,

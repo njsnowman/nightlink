@@ -21,7 +21,7 @@ function compare(a,b){
  }return 0;
 }
 function releaseURL(tag){return 'https://github.com/njsnowman/nightlink/releases/tag/'+tag;}
-const SUMS='SHA256SUMS.txt',SUMS_LIMIT=16*1024,DOWNLOAD='https://github.com/njsnowman/nightlink/releases/download/';
+const SUMS='SHA256SUMS.txt',MAC_SUMS='SHA256SUMS-mac.txt',SUMS_LIMIT=16*1024,DOWNLOAD='https://github.com/njsnowman/nightlink/releases/download/';
 // GitHub serves release assets through a redirect; only these storage hosts are followed.
 const ASSET_HOSTS=new Set(['objects.githubusercontent.com','release-assets.githubusercontent.com']);
 function assetURL(tag,name){return DOWNLOAD+tag+'/'+encodeURIComponent(name);}
@@ -48,7 +48,7 @@ function integrity(name,digest,sums){
  return{verification:fromDigest||fromSums?'incomplete':'missing',sha256:null};
 }
 async function fetchSums(url,installed,fetcher=fetch){
- if(typeof url!=='string'||!url.startsWith(DOWNLOAD)||!url.endsWith('/'+SUMS))throw Error('Unexpected checksum location.');
+ if(typeof url!=='string'||!url.startsWith(DOWNLOAD)||!(url.endsWith('/'+SUMS)||url.endsWith('/'+MAC_SUMS)))throw Error('Unexpected checksum location.');
  const headers={Accept:'application/octet-stream','User-Agent':'Nightlink/'+installed};
  let response=await fetcher(url,{headers,redirect:'manual',signal:AbortSignal.timeout(10000)});
  if([301,302,303,307,308].includes(response.status)){
@@ -61,8 +61,9 @@ async function fetchSums(url,installed,fetcher=fetch){
 }
 function selectRelease(data,installed,mode='portable'){
  if(!installedVersion(installed)||!data||data.draft||data.prerelease||!/^v\d+\.\d+\.\d+$/.test(data.tag_name)||!version(data.tag_name)||data.html_url!==releaseURL(data.tag_name)||!Array.isArray(data.assets))throw Error('GitHub returned unsupported release information.');
- const v=data.tag_name.slice(1),names=mode==='installer'?['Nightlink-Setup-'+v+'.exe']:['Nightlink-Portable-'+v+'.exe','Nightlink.'+v+'.exe','Nightlink '+v+'.exe'];
- const asset=names.map(name=>findAsset(data,name)).find(Boolean),sums=findAsset(data,SUMS);
+ const v=data.tag_name.slice(1),names=mode==='mac'?['Nightlink-'+v+'-mac.dmg']:mode==='installer'?['Nightlink-Setup-'+v+'.exe']:['Nightlink-Portable-'+v+'.exe','Nightlink.'+v+'.exe','Nightlink '+v+'.exe'];
+ // macOS downloads are checked against SHA256SUMS-mac.txt, written by the macOS package job.
+ const asset=names.map(name=>findAsset(data,name)).find(Boolean),sums=findAsset(data,mode==='mac'?MAC_SUMS:SUMS);
  const diff=compare(data.tag_name,installed);
  return{status:diff>0?'available':diff===0?'current':'ahead',installed,latest:v,url:data.html_url,download:asset?.browser_download_url||null,name:asset?.name||null,sumsUrl:sums?.browser_download_url||null,digest:/^sha256:[a-f0-9]{64}$/.test(asset?.digest)?asset.digest:null};
 }
@@ -81,4 +82,4 @@ async function check(installed,mode,fetcher=fetch){
   return result;
  }catch(error){return{status:'error',installed,message:'Update check failed. Check your internet connection or open GitHub releases.',url:RELEASES};}
 }
-module.exports={RELEASES,API,SUMS,version,compare,selectRelease,parseSums,integrity,fetchSums,check};
+module.exports={RELEASES,API,SUMS,MAC_SUMS,version,compare,selectRelease,parseSums,integrity,fetchSums,check};

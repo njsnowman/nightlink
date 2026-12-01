@@ -60,3 +60,5 @@ test('update check reports consistent, mismatched, incomplete and unavailable ch
  assert.equal((await run(release('sha256:'+H),'garbage')).verification,'unavailable');
  const current=await U.check('0.8.9','installer',async url=>{assert.equal(url,U.API);return body(JSON.stringify(release('sha256:'+H)));});assert.equal(current.status,'current');assert.equal(current.verification,undefined);
 });
+test('macOS picks the universal .dmg and its SHA256SUMS-mac.txt, never a Windows build',()=>{const r={...base,assets:[asset('Nightlink-Setup-0.8.9.exe'),asset('Nightlink-Portable-0.8.9.exe'),asset('SHA256SUMS.txt'),asset('Nightlink-0.8.9-mac.dmg'),asset('Nightlink-0.8.9-mac.zip'),asset('SHA256SUMS-mac.txt')]};const m=U.selectRelease(r,'0.8.8','mac');assert.equal(m.name,'Nightlink-0.8.9-mac.dmg');assert.match(m.sumsUrl,/\/SHA256SUMS-mac\.txt$/);
+ const winOnly={...base,assets:[asset('Nightlink-Setup-0.8.9.exe'),asset('SHA256SUMS.txt')]};const n=U.selectRelease(winOnly,'0.8.8','mac');assert.equal(n.download,null);assert.equal(n.status,'available');assert.equal(U.selectRelease(r,'0.8.8','installer').sumsUrl.endsWith('/SHA256SUMS.txt'),true);});

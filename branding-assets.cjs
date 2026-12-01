@@ -21,6 +21,13 @@ async function main(){
     const destination=path.join(__dirname,'icon.ico'),temp=destination+'.next';
     await fs.writeFile(temp,Buffer.concat([header,...images]));await fs.rename(temp,destination);
     console.log('Mesh N ICO generated: '+sizes.join(', ')+' px');
+    // macOS: 1024 px app icon (electron-builder converts it to .icns) and a menu-bar template icon
+    // (black on transparent; macOS recolours it for light and dark menu bars).
+    await page.setViewportSize({width:1024,height:1024});await page.setContent('<style>html,body{margin:0;background:transparent}svg{display:block;width:100vw;height:100vh}</style>'+svg);
+    await fs.writeFile(path.join(__dirname,'icon.png'),await page.screenshot({type:'png',omitBackground:true}));
+    const template=small.replace(/<rect[^>]*\/>/,'').replace(/fill="#5fd4ff"/g,'fill="#000000"');
+    for(const [size,name] of [[16,'trayTemplate.png'],[32,'trayTemplate@2x.png']]){await page.setViewportSize({width:size,height:size});await page.setContent('<style>html,body{margin:0;background:transparent}svg{display:block;width:100vw;height:100vh}</style>'+template);await fs.writeFile(path.join(__dirname,name),await page.screenshot({type:'png',omitBackground:true}));}
+    console.log('macOS icon.png (1024 px) and trayTemplate.png / @2x generated');
   }finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

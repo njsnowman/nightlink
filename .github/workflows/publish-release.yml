@@ -50,6 +50,17 @@ jobs:
             grep -q "\`${sum}\`" "$record" || { echo "::error::$(basename "$file") SHA-256 $sum is not in $record"; exit 1; }
             echo "$(basename "$file") $sum matches $record"
           done
+          # macOS files (when the candidate has them) must also match their checksums and the record.
+          if [ -f candidate/SHA256SUMS-mac.txt ]; then
+            (cd candidate && sha256sum --check SHA256SUMS-mac.txt)
+            for ext in dmg zip; do
+              file="candidate/Nightlink-${VERSION}-mac.${ext}"
+              sum=$(sha256sum "$file" | cut -d' ' -f1)
+              grep -q "\`${sum}\`" "$record" || { echo "::error::$(basename "$file") SHA-256 $sum is not in $record"; exit 1; }
+              echo "$(basename "$file") $sum matches $record"
+            done
+            [ "$(node -p "require('./candidate/release-manifest-mac.json').sourceCommit")" = "$(node -p "require('./candidate/release-manifest.json').sourceCommit")" ] || { echo "::error::Windows and macOS builds come from different commits"; exit 1; }
+          fi
           source=$(node -p "require('./candidate/release-manifest.json').sourceCommit")
           [[ "$CANDIDATE" == *"-${source:0:7}" ]] || { echo "::error::Manifest source commit $source does not match $CANDIDATE"; exit 1; }
           grep -q "${source:0:7}" "$record" || { echo "::error::Source commit ${source:0:7} is not in $record"; exit 1; }
@@ -77,6 +88,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/v${VERSION}" > release.json
           node -e '
             const U=require("./updates.cjs"),data=require("./release.json");
-            for(const mode of ["installer","portable"]){const r=U.selectRelease(data,"0.0.1",mode);
+            const modes=["installer","portable"];if(data.assets.some(a=>/-mac\.dmg$/.test(a.name)))modes.push("mac");
+            for(const mode of modes){const r=U.selectRelease(data,"0.0.1",mode);
               if(r.status!=="available"||!r.download||!r.digest)throw Error(mode+": updater rejected the release "+JSON.stringify(r));
               console.log(mode,r.latest,r.name,r.digest);}'
