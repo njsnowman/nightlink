@@ -30,6 +30,8 @@ for(const m of live.messages)if(m.pending){m.pending=false;m.status='Interrupted
 
 function retryMessage(m){
  if(!m||!deliveryPresentation(m).retryable)return;
+ // Direct messages resend in place: no confirmation pop-up.
+ if(m.target?.kind==='direct'){if(live.sync!=='ready'||live.sending)return;sendUIMessage({...m.target},m.text);return;}
  modal('Retry message','<p>The previous transmission may have arrived without confirmation. Sending again can create a duplicate.</p><p id="retry-feedback" role="status"></p><button id="confirm-retry" class="primary">Send again</button>');
  const button=$('#confirm-retry');button.disabled=live.sync!=='ready'||live.sending;
  $('#retry-feedback').textContent=button.disabled?'Reconnect your radio and wait for the current send to finish.':'';
